@@ -57,17 +57,20 @@ restart_text = font.Font("static/JetBrainsMono-Bold.ttf", 50)
 font_main = font.Font(None, 36)
 
 # --- ЗОБРАЖЕННЯ ---
+ball_angle = 0
+BALL_ROTATE_SPEED = 6
+
 img_ball = image.load("Add for Ping-Pong/All Tennis_ball – копія (2) (1).png")
 img_ball = pygame.transform.scale(img_ball, (BALL_RADIUS * 2, BALL_RADIUS * 2))
-
+ball_base_img = img_ball
 img_background = image.load("backround.png")
 img_background = pygame.transform.scale(img_background, (800, 600))
 
-img_paddle1 = image.load("Add for Ping-Pong/Art ping pong/blue_plat.png")
-img_paddle1 = pygame.transform.scale(img_paddle1, (PADDLE_WIDTH, PADDLE_HEIGHT))
+# img_paddle1 = image.load("Add for Ping-Pong/Art ping pong/blue_plat.png")
+# img_paddle1 = pygame.transform.scale(img_paddle1, (PADDLE_WIDTH, PADDLE_HEIGHT))
 
-img_paddle2 = image.load("Add for Ping-Pong/Art ping pong/red_plat.png")
-img_paddle2 = pygame.transform.scale(img_paddle2, (PADDLE_WIDTH, PADDLE_HEIGHT))
+# img_paddle2 = image.load("Add for Ping-Pong/Art ping pong/red_plat.png")
+# img_paddle2 = pygame.transform.scale(img_paddle2, (PADDLE_WIDTH, PADDLE_HEIGHT))
 
 # --- ЗВУКИ ---
 mixer.init()
@@ -177,7 +180,7 @@ while True:
         win_text = font_win.render(text, True, color)
         text_rect = win_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
         screen.blit(win_text, text_rect)
-        sleep(1)
+        
          # Затримка перед показом кнопки рестарту
         restart_text = font_win.render('К - рестарт', True, (255, 215, 0),)
         restart_rect = restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 120))
@@ -212,9 +215,12 @@ while True:
                   (WIDTH - 40, game_state['paddles']['1'], PADDLE_WIDTH, PADDLE_HEIGHT),
                   border_radius=20)
 
-        screen.blit(img_ball,
-                    (game_state['ball']['x'] - BALL_RADIUS,
-                     game_state['ball']['y'] - BALL_RADIUS))
+        ball_angle = (ball_angle + BALL_ROTATE_SPEED) % 360
+        rotated_ball = pygame.transform.rotate(ball_base_img, ball_angle)
+
+        screen.blit(rotated_ball,
+            (game_state['ball']['x'] - rotated_ball.get_width() // 2,
+             game_state['ball']['y'] - rotated_ball.get_height() // 2))
 
         score_text = font_main.render(
             f"{game_state['scores'][0]} : {game_state['scores'][1]}",
